@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<title>CTIHSK Vietnam</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<style>
+*{box-sizing:border-box;}
+body{margin:0;font-family:Arial;background:#f4f6f5;}
+
+:root{
+  --green:#0f5132;
+  --green-light:#e6f4ee;
+}
+
+header{background:white;padding:20px;}
+
+.header-box{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.logo{width:60px;height:60px;}
+
+h1{margin:0;color:var(--green);}
+p{margin:5px 0;}
+
+nav{margin-top:10px;}
+
+nav button{
+  padding:10px;
+  border:none;
+  margin-right:5px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+nav button.active{
+  background:var(--green);
+  color:white;
+}
+
+main{padding:20px;}
+section{display:none;}
+section.active{display:block;}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* FLASHCARD */
+.level-btn button{
+  background:var(--green);
+  color:white;
+}
+
+.flashcard{
+  width:260px;
+  height:220px;
+  margin-top:20px;
+  perspective:1000px;
+  cursor:pointer;
+}
+
+.card-inner{
+  width:100%;
+  height:100%;
+  transform-style:preserve-3d;
+  transition:0.6s;
+}
+
+.flashcard.flip .card-inner{
+  transform:rotateY(180deg);
+}
+
+.card-front,.card-back{
+  position:absolute;
+  width:100%;
+  height:100%;
+  border-radius:10px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  backface-visibility:hidden;
+}
+
+.card-front{
+  background:var(--green-light);
+  color:var(--green);
+  font-size:26px;
+}
+
+.card-back{
+  background:var(--green);
+  color:white;
+  transform:rotateY(180deg);
+  flex-direction:column;
+}
+
+.word-type{
+  font-size:13px;
+  font-style:italic;
+}
+
+button{
+  margin:5px;
+  padding:8px 12px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+footer{
+  text-align:center;
+  padding:15px;
+  margin-top:30px;
+  background:white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-box">
+    <img src="img/logo.png" class="logo">
+    <div>
+      <h1>Tiếng Trung CTIHSK Vietnam</h1>
+      <p>Học tiếng Trung theo HSK</p>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active">Trang chủ</button>
+    <button>Flashcard</button>
+    <button>Luyện đọc</button>
+    <button>Bài tập</button>
+    <button>Video</button>
+  </nav>
+</header>
+
+<main>
+
+<section class="active">
+  <div class="card">
+    <h2>Giới thiệu</h2>
+    <p>- Học theo hệ thống HSK</p>
+    <p>- Flashcard thông minh</p>
+    <p>- Phát âm AI</p>
+    <p>- Quiz kiểm tra</p>
+    <p>- Video hỗ trợ</p>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Flashcard</h2>
+
+    <div class="level-btn">
+      <button onclick="loadLevel(1)">HSK 1</button>
+      <button onclick="loadLevel(2)">HSK 2</button>
+    </div>
+
+    <div id="flashcardBox"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Luyện đọc</h2>
+    <p>我喜欢学习汉语。</p>
+    <p>Tôi thích học tiếng Trung.</p>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Bài tập</h2>
+    <div id="quizBox"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Video học</h2>
+
+    <!-- VIDEO LOCAL -->
+    <video width="100%" height="300" controls>
+      <source src="vid/ni.mp4" type="video/mp4">
+      Trình duyệt không hỗ trợ video.
+    </video>
+
+  </div>
+</section>
+
+</main>
+
+<footer>© Hệ thống CTIHSK Vietnam</footer>
+
+<script>
+/* NAV */
+const buttons=document.querySelectorAll("nav button");
+const sections=document.querySelectorAll("main section");
+
+buttons.forEach((btn,i)=>{
+  btn.onclick=()=>{
+    buttons.forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    sections.forEach(s=>s.classList.remove("active"));
+    sections[i].classList.add("active");
+
+    if(btn.innerText==="Bài tập") loadQuiz();
+  }
+});
+
+/* FLASHCARD DATA */
+const data={
+  1:[
+    {cn:"爱",vi:"yêu",type:"Động từ"},
+{cn:"爱好",vi:"sở thích",type:"Danh từ"},
+{cn:"八",vi:"tám",type:"Số từ"},
+{cn:"爸爸",vi:"bố",type:"Danh từ"},
+{cn:"爸",vi:"bố",type:"Danh từ"},
+{cn:"吧",vi:"nhé/đi",type:"Trợ từ"},
+{cn:"白",vi:"trắng",type:"Tính từ"},
+{cn:"白天",vi:"ban ngày",type:"Danh từ"},
+{cn:"百",vi:"trăm",type:"Số từ"},
+{cn:"班",vi:"lớp",type:"Danh từ"},
+{cn:"半",vi:"một nửa",type:"Số từ"},
+{cn:"半年",vi:"nửa năm",type:"Danh từ"},
+{cn:"半天",vi:"nửa ngày",type:"Danh từ"},
+{cn:"帮",vi:"giúp",type:"Động từ"},
+{cn:"帮忙",vi:"giúp đỡ",type:"Động từ"},
+{cn:"包",vi:"túi",type:"Danh từ"},
+{cn:"包子",vi:"bánh bao",type:"Danh từ"},
+{cn:"杯",vi:"cốc (lượng từ)",type:"Lượng từ"},
+{cn:"杯子",vi:"cái cốc",type:"Danh từ"},
+{cn:"北",vi:"phía bắc",type:"Danh từ"},
+{cn:"北边",vi:"phía bắc",type:"Danh từ"},
+{cn:"北京",vi:"Bắc Kinh",type:"Danh từ riêng"},
+{cn:"本",vi:"quyển (lượng từ)",type:"Lượng từ"},
+{cn:"本子",vi:"quyển vở",type:"Danh từ"},
+{cn:"比",vi:"so sánh",type:"Giới từ"},
+{cn:"别",vi:"đừng",type:"Phó từ"},
+{cn:"别的",vi:"khác",type:"Đại từ"},
+{cn:"别人",vi:"người khác",type:"Danh từ"},
+{cn:"病",vi:"bệnh",type:"Danh từ"},
+{cn:"病人",vi:"bệnh nhân",type:"Danh từ"},
+{cn:"不",vi:"không",type:"Phó từ"},
+{cn:"不大",vi:"không lớn",type:"Tính từ"},
+{cn:"不对",vi:"không đúng",type:"Tính từ"},
+{cn:"不客气",vi:"không có gì",type:"Câu"},
+{cn:"不用",vi:"không cần",type:"Động từ"},
+{cn:"菜",vi:"món ăn",type:"Danh từ"},
+{cn:"茶",vi:"trà",type:"Danh từ"},
+{cn:"差",vi:"kém",type:"Tính từ"},
+{cn:"常",vi:"thường",type:"Phó từ"},
+{cn:"常常",vi:"thường xuyên",type:"Phó từ"},
+{cn:"唱",vi:"hát",type:"Động từ"},
+{cn:"唱歌",vi:"hát",type:"Động từ"},
+{cn:"车",vi:"xe",type:"Danh từ"},
+{cn:"车票",vi:"vé xe",type:"Danh từ"},
+{cn:"车上",vi:"trên xe",type:"Danh từ"},
+{cn:"车站",vi:"trạm xe",type:"Danh từ"},
+{cn:"吃",vi:"ăn",type:"Động từ"},
+{cn:"吃饭",vi:"ăn cơm",type:"Động từ"},
+{cn:"出",vi:"ra",type:"Động từ"},
+{cn:"出来",vi:"ra ngoài",type:"Động từ"},
+{cn:"出去",vi:"đi ra ngoài",type:"Động từ"},
+{cn:"穿",vi:"mặc",type:"Động từ"},
+{cn:"床",vi:"giường",type:"Danh từ"},
+{cn:"次",vi:"lần",type:"Lượng từ"},
+{cn:"从",vi:"từ",type:"Giới từ"},
+{cn:"错",vi:"sai",type:"Tính từ"},
+{cn:"打",vi:"đánh/gọi",type:"Động từ"},
+{cn:"打车",vi:"bắt taxi",type:"Động từ"},
+{cn:"打电话",vi:"gọi điện",type:"Động từ"},
+{cn:"打开",vi:"mở",type:"Động từ"},
+{cn:"打球",vi:"chơi bóng",type:"Động từ"},
+{cn:"大",vi:"to",type:"Tính từ"},
+{cn:"大学",vi:"đại học",type:"Danh từ"},
+{cn:"大学生",vi:"sinh viên",type:"Danh từ"},
+{cn:"到",vi:"đến",type:"Động từ"},
+{cn:"得到",vi:"nhận được",type:"Động từ"},
+{cn:"的",vi:"của",type:"Trợ từ"},
+{cn:"等",vi:"đợi",type:"Động từ"},
+{cn:"地点",vi:"địa điểm",type:"Danh từ"},
+{cn:"地方",vi:"nơi",type:"Danh từ"},
+{cn:"地上",vi:"trên mặt đất",type:"Danh từ"},
+{cn:"地图",vi:"bản đồ",type:"Danh từ"},
+{cn:"弟弟",vi:"em trai",type:"Danh từ"},
+{cn:"第",vi:"thứ (thứ tự)",type:"Số từ"},
+{cn:"点",vi:"giờ/điểm",type:"Danh từ"},
+{cn:"电话",vi:"điện thoại",type:"Danh từ"},
+{cn:"电脑",vi:"máy tính",type:"Danh từ"},
+{cn:"电视",vi:"tivi",type:"Danh từ"},
+{cn:"电影",vi:"phim",type:"Danh từ"},
+{cn:"东",vi:"phía đông",type:"Danh từ"},
+{cn:"东西",vi:"đồ vật",type:"Danh từ"},
+{cn:"都",vi:"đều",type:"Phó từ"},
+{cn:"读",vi:"đọc",type:"Động từ"},
+{cn:"读书",vi:"đọc sách",type:"Động từ"},
+{cn:"对",vi:"đúng",type:"Tính từ"},
+{cn:"对不起",vi:"xin lỗi",type:"Câu"},
+{cn:"多",vi:"nhiều",type:"Tính từ"},
+{cn:"多少",vi:"bao nhiêu",type:"Đại từ"},
+{cn:"饿",vi:"đói",type:"Tính từ"},
+{cn:"儿子",vi:"con trai",type:"Danh từ"},
+{cn:"二",vi:"hai",type:"Số từ"},
+{cn:"饭",vi:"cơm",type:"Danh từ"},
+{cn:"饭店",vi:"nhà hàng",type:"Danh từ"},
+{cn:"房间",vi:"phòng",type:"Danh từ"},
+{cn:"房子",vi:"nhà",type:"Danh từ"},
+{cn:"放",vi:"đặt",type:"Động từ"},
+{cn:"放假",vi:"nghỉ",type:"Động từ"},
+{cn:"放学",vi:"tan học",type:"Động từ"},
+{cn:"飞",vi:"bay",type:"Động từ"},
+{cn:"飞机",vi:"máy bay",type:"Danh từ"},
+{cn:"非常",vi:"rất",type:"Phó từ"},
+{cn:"分",vi:"phút",type:"Danh từ"},
+{cn:"风",vi:"gió",type:"Danh từ"},
+{cn:"干净",vi:"sạch",type:"Tính từ"},
+{cn:"干什么",vi:"làm gì",type:"Câu hỏi"},
+{cn:"高",vi:"cao",type:"Tính từ"},
+{cn:"高兴",vi:"vui",type:"Tính từ"},
+{cn:"告诉",vi:"nói/cho biết",type:"Động từ"},
+{cn:"哥哥",vi:"anh trai",type:"Danh từ"},
+{cn:"个",vi:"cái (lượng từ)",type:"Lượng từ"},
+{cn:"给",vi:"cho",type:"Động từ"},
+{cn:"跟",vi:"với",type:"Giới từ"},
+{cn:"工作",vi:"công việc",type:"Danh từ"},
+{cn:"关上",vi:"đóng",type:"Động từ"},
+{cn:"贵",vi:"đắt",type:"Tính từ"},
+{cn:"国",vi:"quốc gia",type:"Danh từ"},
+{cn:"国家",vi:"đất nước",type:"Danh từ"},
+{cn:"过",vi:"đã từng",type:"Trợ từ"},
+{cn:"还",vi:"vẫn/còn",type:"Phó từ"},
+{cn:"孩子",vi:"trẻ em",type:"Danh từ"},
+{cn:"汉语",vi:"tiếng Trung",type:"Danh từ"},
+{cn:"好",vi:"tốt",type:"Tính từ"},
+{cn:"好吃",vi:"ngon",type:"Tính từ"},
+{cn:"喝",vi:"uống",type:"Động từ"},
+{cn:"和",vi:"và",type:"Liên từ"},
+{cn:"很",vi:"rất",type:"Phó từ"},
+{cn:"后",vi:"sau",type:"Danh từ"},
+{cn:"回",vi:"trở về",type:"Động từ"},
+{cn:"会",vi:"biết (kỹ năng)",type:"Động từ"},
+{cn:"火车",vi:"tàu hỏa",type:"Danh từ"},
+{cn:"机场",vi:"sân bay",type:"Danh từ"},
+{cn:"鸡蛋",vi:"trứng gà",type:"Danh từ"},
+{cn:"几",vi:"mấy",type:"Đại từ"},
+{cn:"家",vi:"nhà",type:"Danh từ"},
+{cn:"见",vi:"gặp",type:"Động từ"},
+{cn:"叫",vi:"gọi/tên là",type:"Động từ"},
+{cn:"今天",vi:"hôm nay",type:"Danh từ"},
+{cn:"进",vi:"vào",type:"Động từ"},
+{cn:"九",vi:"chín",type:"Số từ"},
+{cn:"就",vi:"liền",type:"Phó từ"},
+{cn:"开",vi:"mở/lái",type:"Động từ"},
+{cn:"看",vi:"nhìn/xem",type:"Động từ"},
+{cn:"考试",vi:"thi",type:"Động từ"},
+{cn:"课",vi:"bài học",type:"Danh từ"},
+{cn:"来",vi:"đến",type:"Động từ"},
+{cn:"老师",vi:"giáo viên",type:"Danh từ"},
+{cn:"了",vi:"rồi",type:"Trợ từ"},
+{cn:"里",vi:"trong",type:"Danh từ"},
+{cn:"两",vi:"hai",type:"Số từ"},
+{cn:"六",vi:"sáu",type:"Số từ"},
+{cn:"妈妈",vi:"mẹ",type:"Danh từ"},
+{cn:"吗",vi:"không? (trợ từ)",type:"Trợ từ"},
+{cn:"买",vi:"mua",type:"Động từ"},
+{cn:"慢",vi:"chậm",type:"Tính từ"},
+{cn:"忙",vi:"bận",type:"Tính từ"},
+{cn:"没",vi:"chưa",type:"Phó từ"},
+{cn:"没有",vi:"không có",type:"Động từ"},
+{cn:"门",vi:"cửa",type:"Danh từ"},
+{cn:"米饭",vi:"cơm",type:"Danh từ"},
+{cn:"名字",vi:"tên",type:"Danh từ"},
+{cn:"明天",vi:"ngày mai",type:"Danh từ"},
+{cn:"拿",vi:"cầm",type:"Động từ"},
+{cn:"哪",vi:"nào",type:"Đại từ"},
+{cn:"那",vi:"kia",type:"Đại từ"},
+{cn:"呢",vi:"nhỉ",type:"Trợ từ"},
+{cn:"能",vi:"có thể",type:"Động từ"},
+{cn:"你",vi:"bạn",type:"Đại từ"},
+{cn:"年",vi:"năm",type:"Danh từ"},
+{cn:"女儿",vi:"con gái",type:"Danh từ"},
+{cn:"朋友",vi:"bạn bè",type:"Danh từ"},
+{cn:"七",vi:"bảy",type:"Số từ"},
+{cn:"起",vi:"bắt đầu",type:"Động từ"},
+{cn:"去",vi:"đi",type:"Động từ"},
+{cn:"热",vi:"nóng",type:"Tính từ"},
+{cn:"人",vi:"người",type:"Danh từ"},
+{cn:"认识",vi:"quen/biết",type:"Động từ"},
+{cn:"三",vi:"ba",type:"Số từ"},
+{cn:"上",vi:"trên",type:"Danh từ"},
+{cn:"上午",vi:"buổi sáng",type:"Danh từ"},
+{cn:"少",vi:"ít",type:"Tính từ"},
+{cn:"谁",vi:"ai",type:"Đại từ"},
+{cn:"什么",vi:"cái gì",type:"Đại từ"},
+{cn:"十",vi:"mười",type:"Số từ"},
+{cn:"时候",vi:"lúc",type:"Danh từ"},
+{cn:"是",vi:"là",type:"Động từ"},
+{cn:"书",vi:"sách",type:"Danh từ"},
+{cn:"水",vi:"nước",type:"Danh từ"},
+{cn:"睡觉",vi:"ngủ",type:"Động từ"},
+{cn:"说",vi:"nói",type:"Động từ"},
+{cn:"四",vi:"bốn",type:"Số từ"},
+{cn:"他",vi:"anh ấy",type:"Đại từ"},
+{cn:"她",vi:"cô ấy",type:"Đại từ"},
+{cn:"太",vi:"quá",type:"Phó từ"},
+{cn:"天",vi:"ngày/trời",type:"Danh từ"},
+{cn:"听",vi:"nghe",type:"Động từ"},
+{cn:"同学",vi:"bạn học",type:"Danh từ"},
+{cn:"图书馆",vi:"thư viện",type:"Danh từ"},
+{cn:"外",vi:"ngoài",type:"Danh từ"},
+{cn:"玩儿",vi:"chơi",type:"Động từ"},
+{cn:"晚上",vi:"buổi tối",type:"Danh từ"},
+{cn:"问",vi:"hỏi",type:"Động từ"},
+{cn:"我",vi:"tôi",type:"Đại từ"},
+{cn:"我们",vi:"chúng tôi",type:"Đại từ"},
+{cn:"五",vi:"năm",type:"Số từ"},
+{cn:"喜欢",vi:"thích",type:"Động từ"},
+{cn:"下",vi:"dưới",type:"Danh từ"},
+{cn:"下午",vi:"buổi chiều",type:"Danh từ"},
+{cn:"下雨",vi:"mưa",type:"Động từ"},
+{cn:"现在",vi:"bây giờ",type:"Danh từ"},
+{cn:"想",vi:"muốn/nghĩ",type:"Động từ"},
+{cn:"小",vi:"nhỏ",type:"Tính từ"},
+{cn:"小姐",vi:"cô",type:"Danh từ"},
+{cn:"些",vi:"một ít",type:"Lượng từ"},
+{cn:"写",vi:"viết",type:"Động từ"},
+{cn:"谢谢",vi:"cảm ơn",type:"Câu"},
+{cn:"星期",vi:"tuần",type:"Danh từ"},
+{cn:"学生",vi:"học sinh",type:"Danh từ"},
+{cn:"学习",vi:"học",type:"Động từ"},
+{cn:"学校",vi:"trường học",type:"Danh từ"},
+{cn:"要",vi:"muốn/cần",type:"Động từ"},
+{cn:"也",vi:"cũng",type:"Phó từ"},
+{cn:"一",vi:"một",type:"Số từ"},
+{cn:"衣服",vi:"quần áo",type:"Danh từ"},
+{cn:"医生",vi:"bác sĩ",type:"Danh từ"},
+{cn:"医院",vi:"bệnh viện",type:"Danh từ"},
+{cn:"有",vi:"có",type:"Động từ"},
+{cn:"右",vi:"phải",type:"Danh từ"},
+{cn:"月",vi:"tháng",type:"Danh từ"},
+{cn:"在",vi:"ở",type:"Động từ"},
+{cn:"再见",vi:"tạm biệt",type:"Câu"},
+{cn:"早上",vi:"buổi sáng",type:"Danh từ"},
+{cn:"怎么",vi:"thế nào",type:"Đại từ"},
+{cn:"这",vi:"đây",type:"Đại từ"},
+{cn:"中国",vi:"Trung Quốc",type:"Danh từ riêng"},
+{cn:"中",vi:"trong",type:"Danh từ"},
+{cn:"中午",vi:"buổi trưa",type:"Danh từ"},
+{cn:"住",vi:"ở",type:"Động từ"},
+{cn:"桌子",vi:"cái bàn",type:"Danh từ"},
+{cn:"字",vi:"chữ",type:"Danh từ"},
+{cn:"走",vi:"đi bộ",type:"Động từ"},
+{cn:"最",vi:"nhất",type:"Phó từ"},
+{cn:"昨天",vi:"hôm qua",type:"Danh từ"},
+{cn:"左",vi:"trái",type:"Danh từ"},
+{cn:"坐",vi:"ngồi",type:"Động từ"},
+{cn:"做",vi:"làm",type:"Động từ"}
+  ],
+  2:[
+    {cn:"学习",vi:"học",type:"Động từ"}
+  ]
+};
+
+let currentWords=[];
+let currentIndex=0;
+
+function loadLevel(level){
+  currentWords=[...data[level]];
+  shuffle(currentWords);
+  currentIndex=0;
+  showCard();
+}
+
+function showCard(){
+  const box=document.getElementById("flashcardBox");
+  let item=currentWords[currentIndex];
+
+  box.innerHTML=`
+    <div class="flashcard" onclick="this.classList.toggle('flip')">
+      <div class="card-inner">
+        <div class="card-front">${item.cn}</div>
+        <div class="card-back">
+          <div>${item.vi}</div>
+          <div class="word-type">${item.type}</div>
+
+          <button onclick="event.stopPropagation(); returnCard()">👈 Quay lại</button>
+          <button onclick="event.stopPropagation(); speak('${item.cn}')">🔊 Nghe</button>
+          <button onclick="event.stopPropagation(); nextCard()">👉 Tiếp</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const card=box.querySelector(".flashcard");
+  card.classList.remove("flip");
+}
+
+function nextCard(){
+  currentIndex++;
+  if(currentIndex>=currentWords.length){
+    currentIndex=0;
+  }
+  showCard();
+}
+
+function returnCard(){
+  currentIndex--;
+  if(currentIndex<0){
+    currentIndex=currentWords.length-1;
+  }
+  showCard();
+}
+
+function shuffle(arr){
+  arr.sort(()=>Math.random()-0.5);
+}
+
+function speak(text){
+  let u=new SpeechSynthesisUtterance(text);
+  u.lang="zh-CN";
+  speechSynthesis.speak(u);
+}
+
+/* QUIZ */
+const quizData=[
+  {q:"爱 nghĩa là gì?",a:["ghét","yêu","ăn"],c:1},
+  {q:"爱好 nghĩa là gì?",a:["sở thích","công việc","món ăn"],c:0},
+  {q:"八 nghĩa là gì?",a:["bảy","tám","chín"],c:1},
+  {q:"爸爸 nghĩa là gì?",a:["mẹ","bố","anh trai"],c:1},
+  {q:"吧 nghĩa là gì?",a:["trợ từ gợi ý","động từ","danh từ"],c:0},
+  {q:"白 nghĩa là gì?",a:["đen","đỏ","trắng"],c:2},
+  {q:"白天 nghĩa là gì?",a:["ban đêm","ban ngày","buổi chiều"],c:1},
+  {q:"百 nghĩa là gì?",a:["nghìn","trăm","mười"],c:1},
+  {q:"班 nghĩa là gì?",a:["trường","lớp","bàn"],c:1},
+  {q:"半 nghĩa là gì?",a:["toàn bộ","một nửa","ít"],c:1},
+  {q:"帮 nghĩa là gì?",a:["giúp","ăn","uống"],c:0},
+  {q:"包子 nghĩa là gì?",a:["bánh mì","bánh bao","cơm"],c:1},
+  {q:"杯子 nghĩa là gì?",a:["cái bát","cái cốc","cái đĩa"],c:1}, 
+  {q:"北京 nghĩa là gì?",a:["Thượng Hải","Bắc Kinh","Quảng Châu"],c:1},
+  {q:"本子 nghĩa là gì?",a:["bút","vở","sách"],c:1},
+  {q:"别 nghĩa là gì?",a:["hãy","đừng","có thể"],c:1},
+  {q:"别人 nghĩa là gì?",a:["chính mình","người khác","bạn bè"],c:1},
+  {q:"病 nghĩa là gì?",a:["khỏe","bệnh","mệt"],c:1},
+  {q:"吃 nghĩa là gì?",a:["uống","ăn","ngủ"],c:1},
+  {q:"吃饭 nghĩa là gì?",a:["ăn cơm","uống nước","ngủ"],c:0},
+  {q:"出 nghĩa là gì?",a:["vào","ra","đứng"],c:1},
+  {q:"穿 nghĩa là gì?",a:["mặc","ăn","đi"],c:0},
+  {q:"床 nghĩa là gì?",a:["ghế","giường","bàn"],c:1},
+  {q:"打电话 nghĩa là gì?",a:["viết thư","gọi điện","nhắn tin"],c:1},
+  {q:"大 nghĩa là gì?",a:["nhỏ","to","cao"],c:1},
+  {q:"大学 nghĩa là gì?",a:["trường học","đại học","lớp"],c:1},
+  {q:"到 nghĩa là gì?",a:["đi","đến","về"],c:1},
+  {q:"的 nghĩa là gì?",a:["của","và","nhưng"],c:0},
+  {q:"等 nghĩa là gì?",a:["chạy","đợi","ngủ"],c:1},
+  {q:"地方 nghĩa là gì?",a:["thời gian","nơi chốn","con người"],c:1},
+  {q:"弟弟 nghĩa là gì?",a:["anh trai","em trai","em gái"],c:1},
+  {q:"点 nghĩa là gì?",a:["giờ/điểm","ngày","tháng"],c:0},
+  {q:"电话 nghĩa là gì?",a:["máy tính","điện thoại","tivi"],c:1},
+  {q:"电脑 nghĩa là gì?",a:["máy tính","điện thoại","radio"],c:0},
+  {q:"电影 nghĩa là gì?",a:["âm nhạc","phim","sách"],c:1},
+  {q:"东西 nghĩa là gì?",a:["đồ vật","địa điểm","thời gian"],c:0},
+  {q:"读书 nghĩa là gì?",a:["viết sách","đọc sách","mua sách"],c:1},
+  {q:"对不起 nghĩa là gì?",a:["cảm ơn","xin lỗi","tạm biệt"],c:1},
+  {q:"多少 nghĩa là gì?",a:["bao nhiêu","khi nào","ở đâu"],c:0},
+  {q:"儿子 nghĩa là gì?",a:["con gái","con trai","bố"],c:1},
+  {q:"饭 nghĩa là gì?",a:["nước","cơm","bánh"],c:1},
+  {q:"飞机 nghĩa là gì?",a:["xe","tàu","máy bay"],c:2},
+  {q:"高兴 nghĩa là gì?",a:["buồn","vui","giận"],c:1},
+  {q:"告诉 nghĩa là gì?",a:["nghe","nói/cho biết","viết"],c:1},
+  {q:"工作 nghĩa là gì?",a:["công việc","học tập","nghỉ ngơi"],c:0},
+  {q:"国家 nghĩa là gì?",a:["thành phố","quốc gia","làng"],c:1},
+  {q:"孩子 nghĩa là gì?",a:["người lớn","trẻ em","bạn bè"],c:1},
+  {q:"喝 nghĩa là gì?",a:["ăn","uống","ngủ"],c:1},
+  {q:"回家 nghĩa là gì?",a:["đi học","về nhà","đi chơi"],c:1},
+  {q:"火车 nghĩa là gì?",a:["máy bay","tàu hỏa","xe bus"],c:1},
+  {q:"今天 nghĩa là gì?",a:["hôm qua","hôm nay","ngày mai"],c:1},
+  {q:"开车 nghĩa là gì?",a:["lái xe","đi bộ","chạy"],c:0},
+  {q:"看 nghĩa là gì?",a:["nghe","nhìn/xem","viết"],c:1},
+  {q:"考试 nghĩa là gì?",a:["học","thi","nghỉ"],c:1},
+  {q:"老师 nghĩa là gì?",a:["học sinh","giáo viên","bạn"],c:1},
+  {q:"买 nghĩa là gì?",a:["bán","mua","đổi"],c:1},
+  {q:"名字 nghĩa là gì?",a:["tuổi","tên","địa chỉ"],c:1},
+  {q:"明天 nghĩa là gì?",a:["hôm qua","hôm nay","ngày mai"],c:2},
+  {q:"你 nghĩa là gì?",a:["tôi","bạn","anh ấy"],c:1},
+  {q:"朋友 nghĩa là gì?",a:["gia đình","bạn bè","thầy cô"],c:1},
+  {q:"去 nghĩa là gì?",a:["đến","đi","về"],c:1},
+  {q:"热 nghĩa là gì?",a:["lạnh","mát","nóng"],c:2},
+  {q:"人 nghĩa là gì?",a:["động vật","người","đồ vật"],c:1},
+  {q:"上 nghĩa là gì?",a:["dưới","trên","trong"],c:1},
+  {q:"谁 nghĩa là gì?",a:["cái gì","ai","ở đâu"],c:1},
+  {q:"什么 nghĩa là gì?",a:["ai","cái gì","khi nào"],c:1},
+  {q:"水 nghĩa là gì?",a:["cơm","nước","trà"],c:1},
+  {q:"睡觉 nghĩa là gì?",a:["ăn","ngủ","học"],c:1},
+  {q:"他 nghĩa là gì?",a:["cô ấy","anh ấy","tôi"],c:1},
+  {q:"她 nghĩa là gì?",a:["anh ấy","cô ấy","bạn"],c:1},
+  {q:"听 nghĩa là gì?",a:["nói","nghe","viết"],c:1},
+  {q:"同学 nghĩa là gì?",a:["giáo viên","bạn học","bạn bè"],c:1},
+  {q:"我 nghĩa là gì?",a:["bạn","tôi","chúng ta"],c:1},
+  {q:"喜欢 nghĩa là gì?",a:["ghét","thích","yêu"],c:1},
+  {q:"现在 nghĩa là gì?",a:["trước đây","bây giờ","sau này"],c:1},
+  {q:"想 nghĩa là gì?",a:["ăn","muốn/nghĩ","ngủ"],c:1},
+  {q:"小 nghĩa là gì?",a:["to","nhỏ","cao"],c:1},
+  {q:"写 nghĩa là gì?",a:["đọc","viết","nghe"],c:1},
+  {q:"谢谢 nghĩa là gì?",a:["xin lỗi","cảm ơn","tạm biệt"],c:1},
+  {q:"学生 nghĩa là gì?",a:["giáo viên","học sinh","công nhân"],c:1},
+  {q:"学习 nghĩa là gì?",a:["chơi","học","làm"],c:1},
+  {q:"学校 nghĩa là gì?",a:["công ty","trường học","nhà"],c:1},
+  {q:"有 nghĩa là gì?",a:["không có","có","muốn"],c:1},
+  {q:"在 nghĩa là gì?",a:["đi","ở","đến"],c:1},
+  {q:"再见 nghĩa là gì?",a:["xin lỗi","cảm ơn","tạm biệt"],c:2},
+  {q:"中国 nghĩa là gì?",a:["Việt Nam","Nhật Bản","Trung Quốc"],c:2},
+  {q:"走 nghĩa là gì?",a:["chạy","đi bộ","bay"],c:1},
+  {q:"坐 nghĩa là gì?",a:["đứng","ngồi","nằm"],c:1}
+];
+
+let qIndex=0,score=0;
+
+function loadQuiz(){
+  qIndex=0;
+  score=0;
+  showQ();
+}
+
+function showQ(){
+  const box=document.getElementById("quizBox");
+
+  if(qIndex>=quizData.length){
+    box.innerHTML=`<h3>Kết quả: ${score}/${quizData.length}</h3>`;
+    return;
+  }
+
+  let q=quizData[qIndex];
+  let html=`<p>${q.q}</p>`;
+
+  q.a.forEach((opt,i)=>{
+    html+=`<button onclick="ans(${i})">${opt}</button>`;
+  });
+
+  box.innerHTML=html;
+}
+
+function ans(i){
+  if(i===quizData[qIndex].c) score++;
+  qIndex++;
+  showQ();
+}
+</script>
+
+</body>
+</html>
